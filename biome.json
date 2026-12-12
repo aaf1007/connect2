@@ -1,0 +1,15 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!**/.next",
+      "!!**/.venv",
+      "!!**/.mypy_cache",
+      "!!**/next-env.d.ts",
+      "!!**/test-results",
+      "!!**/playwright-report",
+      "!packages/api-client/schema.ts"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 }
+}

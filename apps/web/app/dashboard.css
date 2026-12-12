@@ -1,0 +1,101 @@
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+  color: #16233d;
+  background: #f5f7fb;
+}
+
+main {
+  --signal: #61728f;
+  text-align: center;
+  padding: 2rem;
+}
+
+main[data-state="connected"] {
+  --signal: #0d9671;
+}
+main[data-state="unavailable"] {
+  --signal: #c7442c;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.06em;
+}
+
+h1 span {
+  color: #435be0;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2.5rem auto 1.5rem;
+}
+
+.connection svg {
+  width: 2rem;
+  padding: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  background: white;
+  border: 1px solid #dde2ec;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 10px #172a5008;
+}
+
+.signal {
+  width: min(6rem, 23vw);
+  height: 2px;
+  background: var(--signal);
+  display: grid;
+  place-content: center;
+}
+
+.signal::after {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--signal);
+  border: 5px solid #f5f7fb;
+}
+
+p {
+  margin: 0 0 0.5rem;
+  font-size: 1.625rem;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+
+code {
+  color: #53627c;
+}
+
+button {
+  display: block;
+  margin: 1.5rem auto 0;
+  padding: 0.7rem 1.6rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  background: #3049c8;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #243aa6;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

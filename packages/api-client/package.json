@@ -1,0 +1,5 @@
+{
+  "name": "@connect2/api-client",
+  "private": true,
+  "exports": "./index.ts"
+}
