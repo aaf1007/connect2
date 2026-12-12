@@ -26,7 +26,7 @@ For example, if a posting requires Kubernetes and the profile lists Docker alone
 | ID | Milestone | Demonstration |
 | --- | --- | --- |
 | [000](../specs/000-foundation/spec.md) | Foundation | Start the web app and FastAPI locally, observe a successful call and recover from an unavailable API. |
-| 001 | Authentication | Sign in, sign out and demonstrate isolation between two accounts. |
+| [001](../specs/001-authentication/spec.md) | Authentication | Sign in, sign out and demonstrate isolation between two accounts. |
 | 002 | Career profile | Save, correct and remove individual facts with their sources. |
 | 003 | Résumé parsing | Import a text PDF, resolve uncertain fields and confirm the changes. |
 | 004 | Job analysis | Save a posting and inspect matching facts and gaps. |
