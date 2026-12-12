@@ -1,0 +1,23 @@
+{
+  "name": "connect2",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev:api": "uv run --directory apps/api --locked uvicorn main:app --host 127.0.0.1 --port 8000",
+    "dev:web": "pnpm --filter @connect2/web dev",
+    "test:api": "uv run --directory apps/api --locked pytest",
+    "test:web": "pnpm --filter @connect2/web test",
+    "lint": "uv run --directory apps/api --locked ruff check . && biome lint .",
+    "typecheck": "uv run --directory apps/api --locked mypy . && pnpm --filter @connect2/web typecheck && tsc",
+    "contract:generate": "node scripts/contract.mjs --write",
+    "contract:check": "node scripts/contract.mjs",
+    "test:e2e": "playwright test",
+    "verify": "pnpm test:api && pnpm test:web && pnpm lint && pnpm typecheck && pnpm contract:check && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.66.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,25 @@
+# Connect2 working agreements
+
+## Authorship
+
+The user is the sole author of every file, commit and pull request. Never add AI authorship, contributor credit, co-author trailers or generation notices to any artifact.
+
+## Before changing behavior
+
+1. For product scope, priorities or milestone order, read [the PRD](docs/PRD.md). For service boundaries, data handling or tool choices, read [the architecture](docs/architecture.md).
+2. Open the relevant directory under `specs/`. For a new milestone, create `NNN-short-name/spec.md` with user stories, scope, exclusions, failure cases and numbered, observable acceptance criteria. Write `design.md` for contracts, data changes, tradeoffs and test strategy. Map each criterion to an ordered task and a check in `tasks.md`.
+3. Present the spec for user review. Record approval only when given. Wait for approval before implementing the milestone. If the approved behavior changes, update the affected criteria and confirm the change before implementing it. Preserve prior approvals for unchanged scope.
+
+## Implement one behavior at a time
+
+- **Red** — Add the smallest test that demonstrates the missing behavior. For a bug, reproduce it first. Run the test and check that it fails for the expected reason. Fix unrelated setup failures before proceeding.
+- **Green** — Make the smallest change that satisfies the test. Run it again and run the related suite.
+- **Refactor** — Improve names, boundaries or duplication with the tests passing. Run the suite again. Record the failing observation and passing check against the task.
+- For setup or documentation without executable behavior, use an explicit verification step. Never report a test result that was not observed.
+- Keep product rules in FastAPI. Regenerate shared types when its contract changes. Explain new FastAPI concepts in the context of the behavior being built.
+
+## Finish a milestone
+
+In `tasks.md`, map each acceptance criterion to its verification result. Record commands, failures, skipped checks and remaining risks. Run relevant regression tests, lint, type checks and an end-to-end check of the delivered flow. Update affected docs and record significant design decisions with their rationale.
+
+Mark the milestone ready for review only after all criteria pass. Review the result with the user before marking it complete and starting the next milestone.
