@@ -1,6 +1,7 @@
 "use client";
 
 import { checkHealth } from "@connect2/api-client";
+import { AccountPanel } from "./account";
 import { useEffect, useState } from "react";
 import "./dashboard.css";
 
@@ -42,31 +43,36 @@ export default function Dashboard() {
   return (
     <main data-state={status}>
       <h1>
-        Connect<span>2</span>
-      </h1>
-      <div className="connection" aria-hidden="true">
-        <svg aria-hidden="true" viewBox="0 0 32 32">
-          <rect x="3" y="5" width="26" height="22" rx="4" />
-          <path d="M3 12h26M8 8.5h.2m3 0h.2" />
-        </svg>
-        <div className="signal" />
-        <svg aria-hidden="true" viewBox="0 0 32 32">
-          <rect x="4" y="4" width="24" height="10" rx="3" />
-          <rect x="4" y="18" width="24" height="10" rx="3" />
-          <path d="M9 9h.2M9 23h.2M19 9h4M19 23h4" />
-        </svg>
-      </div>
-      <p role="status">{messages[status]}</p>
-      <code>GET /health</code>
-      {(status === "unavailable" || status === "retrying") && (
-        <button
-          type="button"
-          disabled={status === "retrying"}
-          onClick={() => setStatus("retrying")}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 36 36"
+          width="34"
+          height="34"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4"
+          strokeLinecap="round"
         >
-          Retry
-        </button>
-      )}
+          <path d="M14 15l7-7a7 7 0 0 1 10 10l-6 6a7 7 0 0 1-10 0" />
+          <path d="M22 21l-7 7a7 7 0 0 1-10-10l6-6a7 7 0 0 1 10 0" />
+        </svg>
+        Connect2
+      </h1>
+      <section className="account" aria-label="Account">
+        <AccountPanel apiUrl={apiUrl} />
+      </section>
+      <footer>
+        <p role="status">{messages[status]}</p>
+        {(status === "unavailable" || status === "retrying") && (
+          <button
+            type="button"
+            disabled={status === "retrying"}
+            onClick={() => setStatus("retrying")}
+          >
+            Retry
+          </button>
+        )}
+      </footer>
     </main>
   );
 }

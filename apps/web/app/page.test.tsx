@@ -103,3 +103,10 @@ test("Strict Mode starts only one live request and cancels it on unmount", async
   unmount();
   expect(signal.aborted).toBe(true);
 });
+
+test("explains missing auth configuration without blocking the API check", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ status: "ok" })));
+  render(<Dashboard />);
+  await screen.findByText("API connected");
+  screen.getByText(/Sign-in is unavailable/);
+});

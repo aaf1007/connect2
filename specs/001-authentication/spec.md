@@ -1,12 +1,12 @@
 # Milestone 001 — Authentication
 
-**Draft · awaiting user approval**
+**Approved for implementation · 2026-12-14**
 
 ## Goal
 
 As a job seeker, I want to sign in, confirm which account I am using and sign out on a shared computer. When another person signs in, they should see only their own account. This covers the identity part of [P1](../../docs/PRD.md). Each future resource needs its own ownership tests.
 
-## Proposed scope
+## Scope
 
 Use two synthetic accounts in local Supabase Auth. Start with email and password so we can test sign-in without an OAuth provider or live email. The dashboard shows the verified account email and a sign-out action. Keep the existing API status indicator available to signed-out visitors.
 
