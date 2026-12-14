@@ -12,11 +12,16 @@
     "contract:generate": "node scripts/contract.mjs --write",
     "contract:check": "node scripts/contract.mjs",
     "test:e2e": "playwright test",
-    "verify": "pnpm test:api && pnpm test:web && pnpm lint && pnpm typecheck && pnpm contract:check && pnpm test:e2e"
+    "verify": "pnpm test:api && pnpm test:web && pnpm lint && pnpm typecheck && pnpm contract:check && pnpm test:e2e",
+    "auth:start": "supabase start -x logflare,edge-runtime,imgproxy,mailpit,postgres-meta,realtime,postgrest,storage-api,studio,vector",
+    "auth:stop": "supabase stop",
+    "test:auth": "node scripts/local-auth.mjs test",
+    "dev:auth": "node scripts/local-auth.mjs dev"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
     "openapi-typescript": "7.13.0",
     "typescript": "5.9.3"
   }

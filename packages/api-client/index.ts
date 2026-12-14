@@ -15,3 +15,34 @@ export async function checkHealth(baseUrl: string, signal: AbortSignal): Promise
     Object.keys(body).length === 1
   );
 }
+
+export type Account = paths["/me"]["get"]["responses"][200]["content"]["application/json"];
+
+export async function getAccount(
+  baseUrl: string,
+  token: string,
+  signal: AbortSignal,
+): Promise<Account | null> {
+  const response = await fetch(new URL("/me", baseUrl), {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+    redirect: "error",
+    signal,
+  });
+  if (response.status === 401) return null;
+  if (response.status !== 200) throw new Error("Verification unavailable");
+  const body: unknown = await response.json();
+  if (
+    typeof body !== "object" ||
+    !body ||
+    !("id" in body) ||
+    typeof body.id !== "string" ||
+    !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.id) ||
+    !("email" in body) ||
+    typeof body.email !== "string" ||
+    !body.email.includes("@")
+  ) {
+    throw new Error("Invalid account");
+  }
+  return { id: body.id, email: body.email };
+}
