@@ -51,6 +51,8 @@ FastAPI calls `Depends(current_user)` to establish ownership and `Depends(databa
 
 ## Verification
 
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It runs `pnpm verify`, `pnpm test:db --docker`, `pnpm --filter @connect2/web build` and `pnpm test:auth` in order. PostgreSQL 17 and Supabase run on the runner with synthetic accounts. No repository secrets are required.
+
 Stop both local servers first. Run `pnpm verify` from the repository root. Playwright starts and stops its own processes on ports 3000 and 8000.
 
 | Command | Check |
