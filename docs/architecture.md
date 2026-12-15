@@ -1,6 +1,6 @@
 # Connect2 architecture
 
-Proposed design. [Milestone 000](../specs/000-foundation/design.md) defines the initial subset. [Milestone 001](../specs/001-authentication/design.md) covers the browser session and FastAPI identity check.
+Proposed design. [Milestone 000](../specs/000-foundation/design.md) defines the initial subset. [Milestone 001](../specs/001-authentication/design.md) covers the browser session and FastAPI identity check. [Milestone 002](../specs/002-career-profile/design.md) adds the private career profile and conditional writes in PostgreSQL.
 
 ## Boundaries
 
@@ -35,7 +35,7 @@ Evaluate contact-provider coverage, cost and permitted use before integrating Hu
 | Boundary | How to verify it |
 | --- | --- |
 | Python logic and HTTP contracts | pytest, HTTPX and in-process FastAPI requests |
-| Persistence and migrations | Real PostgreSQL through Testcontainers, with separate ownership and policy tests |
+| Persistence and migrations | Disposable local PostgreSQL or PostgreSQL 17 via Testcontainers, with ownership and policy tests |
 | Model and provider calls | Use HTTPX MockTransport for provider responses in routine tests. Evaluate model quality separately with curated synthetic cases. |
 | TypeScript consumers | Regenerate definitions, check for drift and type-check both clients as they are added |
 | User workflows | Vitest and React Testing Library for states, Playwright for browser flows, extracted PDF text and visual review for exports |

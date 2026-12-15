@@ -14,11 +14,13 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ auth }) }));
 const alice = { id: "b52a679d-0920-4608-91ba-bb8956ae3160", email: "alice@example.test" };
 const bob = { id: "c52a679d-0920-4608-91ba-bb8956ae3160", email: "bob@example.test" };
 const account = vi.fn();
+const profile = vi.fn();
 let emit: (event: string, session: { access_token: string } | null) => void;
 const session = { access_token: "alice" };
 const unsubscribe = vi.fn();
 
 beforeEach(() => {
+  profile.mockImplementation(() => Promise.resolve(Response.json([])));
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://localhost:55321");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-key");
   auth.onAuthStateChange.mockImplementation((callback) => {
@@ -31,7 +33,9 @@ beforeEach(() => {
     vi.fn((url: URL, options: RequestInit) =>
       url.pathname === "/health"
         ? Promise.resolve(Response.json({ status: "ok" }))
-        : account(url, options),
+        : url.pathname === "/profile/facts"
+          ? profile(url, options)
+          : account(url, options),
     ),
   );
 });
@@ -80,8 +84,8 @@ test("submits once and waits for FastAPI before showing the account", async () =
   account.mockReturnValue(result.promise);
   render(<Dashboard />);
   submit();
-  expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
-  fireEvent.click(screen.getByRole("button"));
+  expect(screen.getByRole("button", { name: "Signing in…" }).hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Signing in…" }));
   expect(auth.signInWithPassword).toHaveBeenCalledTimes(1);
   act(() => emit("SIGNED_IN", session));
   expect(screen.queryByText(alice.email)).toBeNull();
@@ -206,4 +210,56 @@ test("signing out while verification is pending cancels the request", async () =
     response.resolve(Response.json(alice));
   });
   expect(screen.queryByText(alice.email)).toBeNull();
+});
+
+test("loads a profile only after verification and retries a failed load", async () => {
+  profile.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  account.mockResolvedValue(Response.json(alice));
+  render(<Dashboard />);
+  expect(screen.queryByText("Career profile")).toBeNull();
+  expect(profile).not.toHaveBeenCalled();
+  act(() => emit("SIGNED_IN", session));
+  await screen.findByText("Career profile");
+  const retry = await screen.findByRole("button", { name: "Retry profile" });
+  expect(screen.queryByText("Your profile is empty")).toBeNull();
+  fireEvent.click(retry);
+  await screen.findByText("Your profile is empty");
+  screen.getByRole("button", { name: "Add role" });
+});
+
+test("switching owners drops an unfinished edit and ignores a late profile response", async () => {
+  const late = Promise.withResolvers<Response>();
+  profile.mockResolvedValueOnce(Response.json([])).mockReturnValueOnce(late.promise);
+  account.mockResolvedValueOnce(Response.json(alice)).mockResolvedValueOnce(Response.json(bob));
+  render(<Dashboard />);
+  act(() => emit("SIGNED_IN", session));
+  fireEvent.click(await screen.findByRole("button", { name: "Add skill" }));
+  fireEvent.change(screen.getByLabelText("Skill name"), { target: { value: "Private draft" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save skill" }));
+  act(() => emit("SIGNED_IN", { access_token: "bob" }));
+  expect(screen.queryByDisplayValue("Private draft")).toBeNull();
+  await screen.findByText(bob.email);
+  await screen.findByText("Your profile is empty");
+  expect(profile.mock.calls[1][1].signal.aborted).toBe(true);
+  const draft = JSON.parse(profile.mock.calls[1][1].body);
+  await act(async () =>
+    late.resolve(
+      Response.json(
+        { ...draft, version: 1, source_kind: "manual", source_note: null },
+        { status: 201 },
+      ),
+    ),
+  );
+  expect(screen.queryByText("Private draft")).toBeNull();
+});
+
+test("shows the password on demand and masks it again without submitting", () => {
+  render(<Dashboard />);
+  const password = screen.getByLabelText("Password");
+  fireEvent.change(password, { target: { value: "test-only" } });
+  fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password.getAttribute("type")).toBe("text");
+  fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(password.getAttribute("type")).toBe("password");
+  expect(auth.signInWithPassword).not.toHaveBeenCalled();
 });

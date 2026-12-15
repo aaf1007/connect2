@@ -46,3 +46,5 @@ export async function getAccount(
   }
   return { id: body.id, email: body.email };
 }
+
+export { profileClient, ProfileError, type Draft, type Fact } from "./profile";
