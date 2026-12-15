@@ -1,4 +1,40 @@
 export interface paths {
+    "/profile/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Facts */
+        get: operations["list_facts_profile_facts_get"];
+        put?: never;
+        /** Create Fact */
+        post: operations["create_fact_profile_facts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/facts/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Fact */
+        put: operations["edit_fact_profile_facts__entry_id__put"];
+        post?: never;
+        /** Remove Fact */
+        delete: operations["remove_fact_profile_facts__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -47,6 +83,49 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** Achievement */
+        Achievement: {
+            /** Statement */
+            statement: string;
+        };
+        /** AchievementInput */
+        AchievementInput: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "achievement";
+            details: components["schemas"]["Achievement"];
+        };
+        /** Education */
+        Education: {
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Current
+             * @default false
+             */
+            current: boolean;
+            /** Institution */
+            institution: string;
+            /** Program */
+            program: string;
+        };
+        /** EducationInput */
+        EducationInput: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "education";
+            details: components["schemas"]["Education"];
+        };
         /** Health */
         Health: {
             /**
@@ -54,6 +133,222 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** NewAchievement */
+        NewAchievement: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "achievement";
+            details: components["schemas"]["Achievement"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+        };
+        /** NewEducation */
+        NewEducation: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "education";
+            details: components["schemas"]["Education"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** NewRole */
+        NewRole: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "role";
+            details: components["schemas"]["Role"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** NewSkill */
+        NewSkill: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "skill";
+            details: components["schemas"]["Skill"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** ProfileError */
+        ProfileError: {
+            /** Detail */
+            detail: string;
+            /** Field */
+            field?: string | null;
+        };
+        /** Role */
+        Role: {
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Current
+             * @default false
+             */
+            current: boolean;
+            /** Employer */
+            employer: string;
+            /** Title */
+            title: string;
+        };
+        /** RoleInput */
+        RoleInput: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "role";
+            details: components["schemas"]["Role"];
+        };
+        /** SavedAchievement */
+        SavedAchievement: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /**
+             * Source Kind
+             * @constant
+             */
+            source_kind: "manual";
+            /** Source Note */
+            source_note: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "achievement";
+            details: components["schemas"]["Achievement"];
+            /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+        };
+        /** SavedEducation */
+        SavedEducation: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /**
+             * Source Kind
+             * @constant
+             */
+            source_kind: "manual";
+            /** Source Note */
+            source_note: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "education";
+            details: components["schemas"]["Education"];
+        };
+        /** SavedRole */
+        SavedRole: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /**
+             * Source Kind
+             * @constant
+             */
+            source_kind: "manual";
+            /** Source Note */
+            source_note: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "role";
+            details: components["schemas"]["Role"];
+        };
+        /** SavedSkill */
+        SavedSkill: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /**
+             * Source Kind
+             * @constant
+             */
+            source_kind: "manual";
+            /** Source Note */
+            source_note: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "skill";
+            details: components["schemas"]["Skill"];
+        };
+        /** Skill */
+        Skill: {
+            /** Name */
+            name: string;
+        };
+        /** SkillInput */
+        SkillInput: {
+            /** Source Note */
+            source_note?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "skill";
+            details: components["schemas"]["Skill"];
         };
     };
     responses: never;
@@ -64,6 +359,280 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_facts_profile_facts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["SavedRole"] | components["schemas"]["SavedEducation"] | components["schemas"]["SavedSkill"] | components["schemas"]["SavedAchievement"])[];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+        };
+    };
+    create_fact_profile_facts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRole"] | components["schemas"]["NewEducation"] | components["schemas"]["NewSkill"] | components["schemas"]["NewAchievement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedRole"] | components["schemas"]["SavedEducation"] | components["schemas"]["SavedSkill"] | components["schemas"]["SavedAchievement"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+        };
+    };
+    edit_fact_profile_facts__entry_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleInput"] | components["schemas"]["EducationInput"] | components["schemas"]["SkillInput"] | components["schemas"]["AchievementInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedRole"] | components["schemas"]["SavedEducation"] | components["schemas"]["SavedSkill"] | components["schemas"]["SavedAchievement"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Precondition Required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+        };
+    };
+    remove_fact_profile_facts__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Precondition Required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;

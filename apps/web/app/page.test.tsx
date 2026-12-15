@@ -35,7 +35,7 @@ test("reports a network failure and recovers with a single retry", async () => {
   expect(fetch).toHaveBeenCalledTimes(2);
   retry.resolve(Response.json({ status: "ok" }));
   await screen.findByText("API connected");
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
 });
 
 test("aborts stalled requests after four seconds and ignores late results", async () => {
@@ -109,4 +109,6 @@ test("explains missing auth configuration without blocking the API check", async
   render(<Dashboard />);
   await screen.findByText("API connected");
   screen.getByText(/Sign-in is unavailable/);
+  screen.getByText("pnpm dev:auth");
+  expect(screen.queryByText("pnpm auth:start")).toBeNull();
 });

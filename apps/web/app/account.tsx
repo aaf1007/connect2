@@ -2,6 +2,11 @@ import { type Account, getAccount } from "@connect2/api-client";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
+import { LogOut, LoaderCircle } from "lucide-react";
+import { Brand } from "./brand";
+import { SignIn } from "./sign-in";
+import { Profile } from "./profile";
+
 let client: SupabaseClient | undefined;
 type View =
   | "initializing"
@@ -11,12 +16,13 @@ type View =
   | "submitting"
   | "signingOut"
   | "signOutFailed"
-  | Account;
+  | { account: Account; token: string };
 
 export function AccountPanel({ apiUrl }: { apiUrl: string }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const [view, setView] = useState<View>("initializing");
+  const [profileOwner, setProfileOwner] = useState("");
   const [error, setError] = useState("");
   const signingOut = useRef(false);
   const request = useRef<AbortController | null>(null);
@@ -55,7 +61,8 @@ export function AccountPanel({ apiUrl }: { apiUrl: string }) {
         }
         if (!account) return void signOut();
         retryToken.current = "";
-        setView(account);
+        setProfileOwner(account.id);
+        setView({ account, token });
       } catch {
         if (controller.signal.aborted) return;
         retryToken.current = token;
@@ -115,82 +122,81 @@ export function AccountPanel({ apiUrl }: { apiUrl: string }) {
     }
   }
 
-  if (!url || !key)
+  if (typeof view === "object" || view === "checking" || view === "unavailable") {
     return (
-      <div>
-        <h2>Sign-in is unavailable</h2>
-        <p>Configure Supabase to sign in. You can still check the API connection below.</p>
-      </div>
+      <>
+        <header className="app-bar">
+          <div className="bar-inner">
+            <Brand />
+            <div className="session">
+              {typeof view === "object" && (
+                <>
+                  <span className="avatar" aria-hidden="true">
+                    {view.account.email[0].toUpperCase()}
+                  </span>
+                  <span className="email" title={view.account.email}>
+                    {view.account.email}
+                  </span>
+                </>
+              )}
+              <button type="button" className="sign-out" aria-label="Sign out" onClick={signOut}>
+                <LogOut size={16} />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
+        </header>
+        {view === "checking" && (
+          <div className="waiting">
+            <LoaderCircle className="spinner" />
+            Verifying account…
+          </div>
+        )}
+        {view === "unavailable" && (
+          <div className="waiting">
+            <p role="alert">Could not verify your account.</p>
+            <button className="secondary" type="button" onClick={() => verify(retryToken.current)}>
+              Retry verification
+            </button>
+          </div>
+        )}
+        {profileOwner && (
+          <Profile
+            key={profileOwner}
+            apiUrl={apiUrl}
+            token={typeof view === "object" ? view.token : null}
+          />
+        )}
+      </>
     );
-  if (view === "signingOut") return <div>Signing out…</div>;
-  if (view === "signOutFailed")
-    return (
-      <div>
-        <p role="alert">Could not sign out.</p>
-        <button type="button" onClick={signOut}>
-          Retry sign-out
-        </button>
-      </div>
-    );
-  if (typeof view === "object")
-    return (
-      <div>
-        <h2>Signed in</h2>
-        <p>{view.email}</p>
-        <button type="button" onClick={signOut}>
-          Sign out
-        </button>
-      </div>
-    );
-  if (view === "unavailable")
-    return (
-      <div>
-        <p role="alert">Could not verify your account.</p>
-        <button type="button" onClick={() => verify(retryToken.current)}>
-          Retry verification
-        </button>
-        <button type="button" onClick={signOut}>
-          Sign out
-        </button>
-      </div>
-    );
-  if (view === "initializing") return <div>Loading session…</div>;
-  if (view === "checking")
-    return (
-      <div>
-        Verifying account…
-        <button type="button" onClick={signOut}>
-          Sign out
-        </button>
-      </div>
-    );
+  }
   return (
-    <form onSubmit={submit}>
-      <h2>Sign in</h2>
-      <label>
-        Email
-        <input
-          placeholder="you@example.com"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-        />
-      </label>
-      <label>
-        Password
-        <input
-          placeholder="Enter your password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={view === "submitting"}>
-        {view === "submitting" ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
+    <>
+      <header className="welcome-brand">
+        <Brand />
+      </header>
+      <section className="welcome" aria-label="Account">
+        {view === "signOutFailed" ? (
+          <div>
+            <p role="alert">Could not sign out.</p>
+            <button className="secondary" type="button" onClick={signOut}>
+              Retry sign-out
+            </button>
+          </div>
+        ) : view === "signingOut" || (view === "initializing" && url && key) ? (
+          <div className="waiting">
+            <LoaderCircle className="spinner" />
+            {view === "signingOut" ? "Signing out…" : "Loading session…"}
+          </div>
+        ) : (
+          <SignIn
+            configured={!!url && !!key}
+            submitting={view === "submitting"}
+            error={error}
+            onSubmit={submit}
+          />
+        )}
+      </section>
+    </>
   );
 }

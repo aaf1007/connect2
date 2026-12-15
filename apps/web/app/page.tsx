@@ -4,6 +4,7 @@ import { checkHealth } from "@connect2/api-client";
 import { AccountPanel } from "./account";
 import { useEffect, useState } from "react";
 import "./dashboard.css";
+import "./profile.css";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const messages = {
@@ -42,26 +43,8 @@ export default function Dashboard() {
 
   return (
     <main data-state={status}>
-      <h1>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 36 36"
-          width="34"
-          height="34"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-        >
-          <path d="M14 15l7-7a7 7 0 0 1 10 10l-6 6a7 7 0 0 1-10 0" />
-          <path d="M22 21l-7 7a7 7 0 0 1-10-10l6-6a7 7 0 0 1 10 0" />
-        </svg>
-        Connect2
-      </h1>
-      <section className="account" aria-label="Account">
-        <AccountPanel apiUrl={apiUrl} />
-      </section>
-      <footer>
+      <AccountPanel apiUrl={apiUrl} />
+      <footer className="connection">
         <p role="status">{messages[status]}</p>
         {(status === "unavailable" || status === "retrying") && (
           <button
