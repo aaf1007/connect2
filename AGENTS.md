@@ -11,6 +11,12 @@ The user is the sole author of every file, commit and pull request. Never add AI
 3. Include Mermaid diagrams in every milestone `design.md`. Choose the views that explain the design, such as a component diagram for boundaries, a sequence diagram for requests, a state diagram for transitions or an entity relationship diagram for data. Place each beside the relevant decision, cover important failure paths and check that the diagrams render. Update them when the design changes.
 4. Present the spec for user review. Record approval only when given. Wait for approval before implementing the milestone. If the approved behavior changes, update the affected criteria and confirm the change before implementing it. Preserve prior approvals for unchanged scope.
 
+## Keep sessions and pull requests small
+
+- From milestone 004 onward, use a GitHub tracking issue for the milestone. Start with a spec and design PR. Split implementation into issues that each cover one independently testable behavior and fit one focused PR.
+- Give each issue enough context to start from a fresh session. Include the user outcome, relevant files and approved criteria, dependencies, exclusions, failure cases and verification steps. Reconcile proposed issues with the approved spec before coding.
+- Work on one issue per session unless the user asks otherwise. If the change grows, split it before continuing. Link the PR to its issue and leave a handoff with checks, open decisions and the next unblocked issue. Keep the tracker open through the final demonstration.
+
 ## Implement one behavior at a time
 
 - **Red** — Add the smallest test that demonstrates the missing behavior. For a bug, reproduce it first. Run the test and check that it fails for the expected reason. Fix unrelated setup failures before proceeding.

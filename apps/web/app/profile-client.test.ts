@@ -55,3 +55,39 @@ test.for([{}, [draft], [{ ...saved, details: { name: 4 } }], [{ ...saved, versio
     await expect(client().list()).rejects.toThrow();
   },
 );
+
+test("accepts a reviewed source only with its page", async () => {
+  request
+    .mockResolvedValueOnce(
+      Response.json([saved, { ...saved, source_kind: "resume", source_page: 2 }]),
+    )
+    .mockResolvedValueOnce(Response.json([{ ...saved, source_kind: "resume", source_page: 0 }]));
+  expect(await client().list()).toHaveLength(2);
+  await expect(client().list()).rejects.toThrow();
+});
+
+test("sends only raw PDF bytes and rejects malformed import results", async () => {
+  vi.stubGlobal("fetch", request);
+  const signal = new AbortController().signal;
+  const imports = api.importClient("http://localhost:8000", "session", signal);
+  const file = new File(["test"], "private.pdf");
+  request.mockResolvedValueOnce(
+    Response.json({
+      ticket: "x",
+      expires_at: 10,
+      candidates: [{}],
+      skipped_pages: [],
+      unmatched: [],
+    }),
+  );
+  await expect(imports.preview(file)).rejects.toThrow();
+  const [url, options] = request.mock.calls[0];
+  expect(url.pathname).toBe("/profile/imports/preview");
+  expect(options.body).toBe(file);
+  expect(options.signal).toBe(signal);
+  expect(new Headers(options.headers).get("Content-Type")).toBe("application/pdf");
+  request.mockResolvedValueOnce(
+    Response.json({ saved: [], already_applied: false }, { status: 201 }),
+  );
+  await expect(imports.confirm({ ticket: "x", selections: [{ entry: draft }] })).rejects.toThrow();
+});

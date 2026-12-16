@@ -16,7 +16,7 @@ export function emptyDraft(kind: Draft["kind"], roleId?: string): Draft {
 }
 
 export function editDraft(row: Fact): Draft {
-  const { version, source_kind, ...draft } = row;
+  const { version, source_kind, source_page, ...draft } = row;
   return draft;
 }
 
@@ -66,7 +66,11 @@ export function Summary({ row }: { row: Fact }) {
       )}
       <div className="provenance">
         <NotebookPen size={13} />
-        <span>Added manually</span>
+        <span>
+          {row.source_kind === "resume"
+            ? `Reviewed import · p. ${row.source_page}`
+            : "Added manually"}
+        </span>
         {row.source_note && <span className="source-note">{row.source_note}</span>}
       </div>
     </div>

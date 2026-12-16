@@ -59,6 +59,11 @@ def clean_fixtures(ids: list[UUID]) -> None:
     db = create_engine(local_url(), hide_parameters=True)
     with db.begin() as conn:
         for owner in ids:
+            conn.execute(
+                text("""DELETE FROM career.import_receipts r USING auth.users u
+                WHERE r.owner_id=u.id AND u.id=:owner AND u.email LIKE 'test-%@example.test'"""),
+                {"owner": owner},
+            )
             for predicate in ("role_id IS NOT NULL", "role_id IS NULL"):
                 conn.execute(
                     text(f"""
