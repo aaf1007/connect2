@@ -28,7 +28,7 @@ For example, if a posting requires Kubernetes and the profile lists Docker alone
 | [000](../specs/000-foundation/spec.md) | Foundation | Start the web app and FastAPI locally, observe a successful call and recover from an unavailable API. |
 | [001](../specs/001-authentication/spec.md) | Authentication | Sign in, sign out and demonstrate isolation between two accounts. |
 | [002](../specs/002-career-profile/spec.md) | Career profile | Save, correct and remove individual facts with their sources. |
-| 003 | Résumé parsing | Import a text PDF, resolve uncertain fields and confirm the changes. |
+| [003](../specs/003-resume-import/spec.md) | Résumé parsing | Import a text PDF, resolve uncertain fields and confirm the changes. |
 | 004 | Job analysis | Save a posting and inspect matching facts and gaps. |
 | 005 | Résumé tailoring and PDF export | Review proposed edits, preview the result, export it and reopen the saved version. |
 | 006 | Browser extension | Capture an active posting and recover with manual paste when capture fails. |

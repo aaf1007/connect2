@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import { login, withAccounts } from "./accounts";
@@ -153,5 +154,118 @@ test("profile edits survive reload, conflicts, and switching accounts", async ({
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,
     );
+  });
+});
+
+function sampleResume(dateRange = "2021–2023"): Buffer {
+  return execFileSync("uv", [
+    "run",
+    "--directory",
+    "apps/api",
+    "--locked",
+    "python",
+    "-c",
+    "import sys; from tests.resumes import pdf, EXPERIENCE, EDUCATION; sys.stdout.buffer.write(pdf(EXPERIENCE.replace('2021–2023', sys.argv[1]), EDUCATION))",
+    dateRange,
+  ]);
+}
+
+test("review a résumé, retry a lost save and keep the import private", async ({ page }) => {
+  test.setTimeout(90000);
+  const resume = {
+    name: "private-resume.pdf",
+    mimeType: "application/pdf",
+    buffer: sampleResume(),
+  };
+  await withAccounts(async (alice, bob) => {
+    await page.goto("/");
+    await login(page, alice);
+    await press(page, "Add skill");
+    await page.getByLabel("Skill name").fill("Python");
+    await press(page, "Save skill");
+    await expect(page.getByText("Python", { exact: true })).toBeVisible();
+    const start = page.getByRole("button", { name: "Import résumé" });
+    await start.focus();
+    await page.keyboard.press("Enter");
+    const picker = page.getByLabel("Choose PDF");
+    await page.keyboard.press("Tab");
+    await expect(picker).toBeFocused();
+    let uploads = 0;
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().endsWith("/profile/imports/preview"))
+        uploads++;
+    });
+    await picker.setInputFiles(resume);
+    await expect(page.getByText(resume.name)).toBeVisible();
+    await expect(page.getByText(/5 MiB and 10 pages/)).toBeVisible();
+    expect(uploads).toBe(0);
+    await press(page, "Review PDF");
+    await expect(page.getByLabel("Include Python")).not.toBeChecked();
+    expect(uploads).toBe(1);
+    const add = page.getByRole("button", { name: "Add 3 entries" });
+    await expect(add).toBeDisabled();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole("button", { name: /Reduced report time/ }).click();
+    await page.getByText(/Source · Page 1/).click();
+    await expect(page.getByText("- Reduced report time by 24%", { exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 750 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.getByRole("button", { name: /Product Designer/ }).click();
+    await page.getByLabel("Start month").fill("2021-04");
+    await page.getByLabel("End month").fill("2023-06");
+    await expect(add).toBeEnabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify([localStorage, sessionStorage]).includes("Northwind"),
+      ),
+    ).toBe(false);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.route(
+      "**/profile/imports/confirm",
+      async (route) => {
+        const result = await route.fetch();
+        expect(result.status()).toBe(201);
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await add.click();
+    await press(page, "Retry save");
+    await expect(start).toBeFocused();
+    await page.reload();
+    await expect(page.getByText("Reduced report time by 24%", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("Apr 2021 – Jun 2023")).toBeVisible();
+    await expect(page.getByText(/Reviewed import · p. 1/)).toHaveCount(2);
+    await expect(page.getByText(/Reviewed import · p. 2/)).toHaveCount(1);
+    await expect(page.getByText("Added manually")).toHaveCount(1);
+    await start.click();
+    await picker.setInputFiles(resume);
+    await press(page, "Review PDF");
+    await expect(page.getByLabel("Include Python")).not.toBeChecked();
+    await expect(page.getByLabel("Include BSc in Computer Science")).not.toBeChecked();
+    await press(page, "Cancel");
+    await expect(start).toBeFocused();
+    await start.click();
+    await picker.setInputFiles({ ...resume, buffer: sampleResume("Apr 2021 - Jun 2023") });
+    await press(page, "Review PDF");
+    await expect(page.getByRole("button", { name: "Add 0 entries" })).toBeDisabled();
+    await page.reload();
+    await expect(page.getByText(/Reviewed import/)).toHaveCount(3);
+    await expect(page.getByText("Review your entries")).toHaveCount(0);
+    await start.click();
+    await picker.setInputFiles({ ...resume, buffer: Buffer.from("%PDF-broken") });
+    await press(page, "Review PDF");
+    await expect(page.getByText(/appears damaged/)).toBeVisible();
+    await press(page, "Cancel");
+    await expect(page.getByText(/Reviewed import/)).toHaveCount(3);
+    await start.click();
+    await picker.setInputFiles(resume);
+    await press(page, "Review PDF");
+    await expect(page.getByLabel("Start month")).toBeVisible();
+    await press(page, "Sign out");
+    await login(page, bob);
+    await expect(page.getByText("Your profile is empty")).toBeVisible();
+    await expect(page.getByText(/Northwind|Python|Review your entries/)).toHaveCount(0);
   });
 });

@@ -1,4 +1,5 @@
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -9,9 +10,12 @@ from pydantic import BaseModel, ConfigDict
 
 from auth import Account, current_user, no_store
 from facts import router
+from resume_import import SelectionError
+from resume_import import router as import_router
 
 app = FastAPI(title="Connect2")
 app.include_router(router)
+app.include_router(import_router)
 app.add_middleware(
     CORSMiddleware,
     allow_headers=["Authorization", "If-Match"],
@@ -43,6 +47,13 @@ async def me(
 ) -> Account:
     response.headers.update(no_store)
     return user
+
+
+@app.exception_handler(SelectionError)
+async def selection_error(request: Request, exc: SelectionError) -> Response:
+    return JSONResponse(
+        exc.error.model_dump(mode="json"), status_code=exc.status, headers=no_store
+    )
 
 
 @app.exception_handler(RequestValidationError)
@@ -78,6 +89,12 @@ async def validation_error(request: Request, exc: RequestValidationError) -> Res
         field = "end"
     elif error["type"] in {"missing", "string_too_short"} and field != "entry":
         message = "This field is required."
-    return JSONResponse(
-        {"field": field, "detail": message}, status_code=422, headers=no_store
-    )
+    result = {"field": field, "detail": message}
+    loc = error["loc"]
+    if loc[:2] == ("body", "selections") and len(loc) > 2 and isinstance(loc[2], int):
+        try:
+            candidate = exc.body["selections"][loc[2]]["entry"]["id"]
+            result["candidate_id"] = str(UUID(str(candidate)))
+        except (KeyError, IndexError, TypeError, ValueError):
+            pass
+    return JSONResponse(result, status_code=422, headers=no_store)

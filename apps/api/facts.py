@@ -25,6 +25,7 @@ from database import database
 class ProfileError(BaseModel):
     detail: str
     field: str | None = None
+    candidate_id: UUID | None = None
 
 
 def errors(*codes: int) -> dict[int | str, dict[str, object]]:
@@ -46,6 +47,7 @@ facts = Table(
     Column("details", JSONB),
     Column("role_id", Uuid),
     Column("source_kind", String),
+    Column("source_page", Integer),
     Column("source_note", String),
     Column("version", Integer),
     schema="career",
@@ -148,7 +150,8 @@ NewFact = Annotated[
 class Saved(BaseModel):
     id: UUID
     version: int
-    source_kind: Literal["manual"]
+    source_kind: Literal["manual", "resume"]
+    source_page: int | None = None
     source_note: str | None
 
 

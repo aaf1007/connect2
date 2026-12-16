@@ -1,6 +1,6 @@
 # Connect2 architecture
 
-Proposed design. [Milestone 000](../specs/000-foundation/design.md) defines the initial subset. [Milestone 001](../specs/001-authentication/design.md) covers the browser session and FastAPI identity check. [Milestone 002](../specs/002-career-profile/design.md) adds the private career profile and conditional writes in PostgreSQL.
+Proposed design. [Milestone 000](../specs/000-foundation/design.md) defines the initial subset. [Milestone 001](../specs/001-authentication/design.md) covers the browser session and FastAPI identity check. [Milestone 002](../specs/002-career-profile/design.md) adds the private career profile and conditional writes in PostgreSQL. [Milestone 003](../specs/003-resume-import/design.md) adds temporary PDF review and a single transaction for confirmed entries.
 
 ## Boundaries
 
@@ -17,7 +17,7 @@ Both clients call one FastAPI service. This gives the web app and extension iden
 ## From résumé to PDF
 
 1. The client signs in with Supabase Auth. FastAPI validates the access token and derives the owner from the authenticated identity. Every query and file access checks ownership. Test access with two separate accounts.
-2. Parse text-based PDFs in Python. Present extracted facts for correction. Each fact keeps a stable identifier and a reference to its source or the user's confirmation. Treat uploaded text and job postings as data, never as instructions to tools.
+2. FastAPI streams the PDF into memory after authentication and runs a short-lived local pypdf reader. The browser holds editable suggestions and a signed, account-bound ticket for 30 minutes. Confirmation validates selected entries, checks saved role versions and writes the batch with its retry receipt in one transaction. Imported facts retain a stable identifier and source page. Source PDFs, excerpts and drafts are never persisted. Treat uploaded text and job postings as data, never as instructions to tools.
 3. Store a snapshot of the posting. Give the model the relevant approved facts and job requirements. Require structured suggestions with fact and requirement identifiers. Pydantic checks structure. Application code checks references and protected values such as dates and metrics. The user reviews meaning and wording.
 4. Save accepted changes against a version of the profile and posting. Render a controlled Typst template with escaped data. Preview and download the same private PDF artifact. A retry must preserve approved edits.
 5. Keep a version record linking the job, profile snapshot, decisions and file. Design deletion across snapshots, source uploads and derived files before storing real applicant data.

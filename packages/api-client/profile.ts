@@ -14,17 +14,22 @@ export class ProfileError extends Error {
   }
 }
 
-function record(value: unknown): value is Record<string, unknown> {
+export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function uuid(value: unknown): value is string {
+export function uuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+export function validPage(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 10;
 }
 function valid(value: unknown): value is Fact {
   if (
     !record(value) ||
     !uuid(value.id) ||
-    value.source_kind !== "manual" ||
+    !(value.source_kind === "manual"
+      ? value.source_page == null
+      : value.source_kind === "resume" && validPage(value.source_page)) ||
     (value.source_note !== null && typeof value.source_note !== "string") ||
     typeof value.version !== "number" ||
     !Number.isSafeInteger(value.version) ||

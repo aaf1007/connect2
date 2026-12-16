@@ -1,9 +1,10 @@
 import { type Fact, type Draft, ProfileError, profileClient } from "@connect2/api-client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { editDraft, emptyDraft, type Problem, Summary, title } from "./fact-editor";
 
 import { EntryDialog, type Edit, sectionIcons } from "./entry-dialog";
-import { LockKeyhole, Pencil, Plus, Trash2, LoaderCircle } from "lucide-react";
+import { ResumeImport } from "./resume-import";
+import { Upload, LockKeyhole, Pencil, Plus, Trash2, LoaderCircle } from "lucide-react";
 
 function matches(row: Fact, draft: Draft) {
   if (row.kind !== draft.kind || (row.source_note ?? "") !== (draft.source_note ?? "").trim())
@@ -19,6 +20,9 @@ function matches(row: Fact, draft: Draft) {
 type Props = { apiUrl: string; token: string | null };
 
 export function Profile({ apiUrl, token }: Props) {
+  const [importing, setImporting] = useState(false);
+  const restoreFocus = useRef(false);
+  const importButton = useRef<HTMLButtonElement>(null);
   const [facts, setFacts] = useState<Fact[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<Edit | null>(null);
@@ -27,6 +31,19 @@ export function Profile({ apiUrl, token }: Props) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const session = useRef<AbortController | null>(null);
+  const loadProfile = useCallback(
+    async (signal: AbortSignal): Promise<void> => {
+      if (!token || signal.aborted) return;
+      try {
+        const rows = await profileClient(apiUrl, token, signal).list();
+        if (!signal.aborted) setFacts(rows);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      }
+    },
+    [apiUrl, token],
+  );
+
   useEffect(() => {
     if (!token) {
       setFailed(false);
@@ -36,20 +53,40 @@ export function Profile({ apiUrl, token }: Props) {
     if (failed) return;
     const controller = new AbortController();
     session.current = controller;
-    const api = profileClient(apiUrl, token, controller.signal);
     setBusy(false);
     // Strict Mode disposes its first effect before this microtask runs.
-    queueMicrotask(async () => {
-      if (controller.signal.aborted) return;
-      try {
-        const rows = await api.list();
-        if (!controller.signal.aborted) setFacts(rows);
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      }
-    });
+    queueMicrotask(() => loadProfile(controller.signal));
     return () => controller.abort();
-  }, [apiUrl, token, failed]);
+  }, [loadProfile, token, failed]);
+  useEffect(() => {
+    if (!importing && facts && restoreFocus.current) {
+      importButton.current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [importing, facts]);
+  if (importing)
+    return (
+      <ResumeImport
+        apiUrl={apiUrl}
+        token={token}
+        facts={facts}
+        onRefresh={setFacts}
+        refreshFailed={failed}
+        onRetry={() => setFailed(false)}
+        onClose={(reason) => {
+          if (reason === "expired")
+            setNotice(
+              "Review expired or unavailable. Check your saved entries, then choose Import résumé to start again.",
+            );
+          if (reason !== "cancel") {
+            setFacts(null);
+            if (session.current) void loadProfile(session.current.signal);
+          }
+          restoreFocus.current = true;
+          setImporting(false);
+        }}
+      />
+    );
 
   if (!token) return null;
   if (failed || !facts)
@@ -238,6 +275,18 @@ export function Profile({ apiUrl, token }: Props) {
             </>
           )}
         </p>
+        <button
+          className="primary"
+          type="button"
+          ref={importButton}
+          onClick={() => {
+            setNotice("");
+            setImporting(true);
+          }}
+        >
+          <Upload size={15} />
+          Import résumé
+        </button>
       </header>
       {notice && <p role="alert">{notice}</p>}
       <div className="groups">
