@@ -1,6 +1,6 @@
 # Connect2 architecture
 
-Proposed design. [Milestone 000](../specs/000-foundation/design.md) defines the initial subset. [Milestone 001](../specs/001-authentication/design.md) covers the browser session and FastAPI identity check. [Milestone 002](../specs/002-career-profile/design.md) adds the private career profile and conditional writes in PostgreSQL. [Milestone 003](../specs/003-resume-import/design.md) adds temporary PDF review and a single transaction for confirmed entries.
+Proposed design. [Milestone 000](../specs/000-foundation/design.md) defines the initial subset. [Milestone 001](../specs/001-authentication/design.md) covers the browser session and FastAPI identity check. [Milestone 002](../specs/002-career-profile/design.md) adds the private career profile and conditional writes in PostgreSQL. [Milestone 003](../specs/003-resume-import/design.md) adds temporary PDF review and a single transaction for confirmed entries. [Milestone 004](../specs/004-job-analysis/design.md) is a draft for saved postings and comparisons with the current profile.
 
 ## Boundaries
 
